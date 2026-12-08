@@ -35,5 +35,8 @@
   },
   "optionalDependencies": {
     "@rolldown/binding-win32-x64-msvc": "1.4.0"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

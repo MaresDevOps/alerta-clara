@@ -1,0 +1,12 @@
+.gcloudignore
+.git/
+node_modules/
+.next/
+.env*
+!.env.example
+test-fixtures/
+docs/
+tests/
+scripts/
+*.tsbuildinfo
+.vercel/

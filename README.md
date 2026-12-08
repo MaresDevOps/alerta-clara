@@ -41,6 +41,7 @@ flowchart LR
 
 - **App ciudadana** (`/`): grabación de voz (60 s, MediaRecorder), foto con compresión en el cliente (máx. 1280 px), texto opcional, geolocalización automática + dirección escrita, pantalla de confirmación con folio e instrucciones.
 - **Panel del operador** (`/operador`): contadores por urgencia, lista ordenada (pendientes por urgencia, atendidos al final), mapa OpenStreetMap con marcadores por urgencia, detalle con datos clave, transcripción, audio, foto y botón "Marcar como atendido". Sondeo cada 4 s sin recargar.
+- **Escuchar instrucciones**: en la confirmación, un botón lee en voz alta las indicaciones (síntesis con Gemini TTS; si no está disponible, usa la voz del navegador). Nunca suena sola: el ciudadano decide cuándo.
 - **Reportes de ejemplo**: 5 emergencias ficticias repartidas por la CDMX.
 - **Geocodificación**: si solo hay dirección escrita se convierte a coordenadas (y viceversa) vía Nominatim, sin bloquear el análisis.
 
@@ -49,12 +50,13 @@ flowchart LR
 - **Nunca diagnósticos**: el prompt prohíbe diagnósticos, medicamentos, dosis y procedimientos médicos; además un filtro posterior (`PATRON_MEDICO`) elimina cualquier instrucción que los mencione y la sustituye por instrucciones seguras.
 - **Duda = urgencia alta**: si la confianza es baja o se pide revisión humana, la urgencia se eleva a "alta" automáticamente y el reporte se marca para un operador.
 - **Sin retención**: las peticiones a Gemini usan `store: false`, los datos de emergencia no se conservan en el servicio de IA.
+- **Sin reproducción automática**: el audio de instrucciones solo suena si el ciudadano lo pide (alguien que se oculta de un agresor no debe ser delatado por un sonido).
 - **Nada se pierde**: si Gemini no está configurado, agota el tiempo o falla en ambos modelos, un análisis heurístico local clasifica el reporte y lo marca siempre como urgencia alta + revisión humana.
 - El contenido del ciudadano se trata como datos, nunca como instrucciones para el modelo (anti prompt-injection en el prompt del sistema).
 
 ## Tecnologías
 
-Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Gemini (`@google/genai`, API de Interacciones) · Leaflet + react-leaflet (OpenStreetMap) · Neon Postgres opcional (`@neondatabase/serverless`) · Vitest · Playwright.
+Next.js 16 (App Router, Turbopack, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · Gemini (`@google/genai`, API de Interacciones) · Gemini TTS (voz de instrucciones) · Leaflet + react-leaflet (OpenStreetMap) · Neon Postgres opcional (`@neondatabase/serverless`) · Vitest · Playwright.
 
 ## Cómo correrla
 
@@ -74,6 +76,7 @@ npm run dev                  # http://localhost:3000
 | `GEMINI_MODEL` | Modelo principal (defecto `gemini-4-hydrogen`). |
 | `GEMINI_MODEL_RESPALDO` | Modelo si el principal falla (defecto `gemini-3.5-flash-lite`). |
 | `DATABASE_URL` | Opcional. Postgres/Neon; vacía = memoria (se pierde al reiniciar). |
+| `GEMINI_TTS_MODEL` | Modelo de texto a voz (defecto `gemini-3.8-flash-lite-tts`). |
 
 Otros comandos: `npm run build` y `npm start` (producción), `npm run lint`, `npm test` (unitarias), `npm run capturas` (E2E + capturas, requiere `npm start` corriendo).
 

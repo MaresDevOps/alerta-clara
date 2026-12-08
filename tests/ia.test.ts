@@ -101,3 +101,26 @@ describe('analizarRespaldo', () => {
     expect(a.tipo).toBe('otro');
   });
 });
+
+import { textoParaVoz } from '../src/lib/ia/voz';
+
+describe('textoParaVoz', () => {
+  it('una instrucción', () => {
+    const t = textoParaVoz(['Sal del lugar.']);
+    expect(t).toBe('Tu reporte fue enviado. Mientras llega la ayuda: Uno: Sal del lugar. Mantén tu teléfono a la mano.');
+  });
+
+  it('tres instrucciones con numerales y sin punto doble', () => {
+    const t = textoParaVoz(['Ponte a salvo', 'No regreses.', 'Espera la ayuda']);
+    expect(t).toContain('Uno: Ponte a salvo. Dos: No regreses. Tres: Espera la ayuda.');
+    expect(t).not.toContain('..');
+    expect(t.startsWith('Tu reporte fue enviado.')).toBe(true);
+    expect(t.endsWith('Mantén tu teléfono a la mano.')).toBe(true);
+  });
+
+  it('ignora instrucciones extra (máx. 3)', () => {
+    const t = textoParaVoz(['A', 'B', 'C', 'D']);
+    expect(t).toContain('Tres: C.');
+    expect(t).not.toContain('Cuatro');
+  });
+});

@@ -42,6 +42,13 @@ await pagMovil.waitForSelector('img[alt="Foto del reporte"]', { timeout: 5000 })
 
 await pagMovil.getByRole('button', { name: 'Enviar reporte' }).click();
 await pagMovil.waitForSelector('text=Tu reporte fue enviado', { timeout: 60000 });
+// "Escuchar instrucciones": existe, responde al clic y vuelve a reposo
+const btnVoz = pagMovil.getByRole('button', { name: 'Escuchar instrucciones' });
+await btnVoz.waitFor({ timeout: 5000 });
+await btnVoz.click();
+await pagMovil.waitForTimeout(4000);
+const etiqueta = await btnVoz.textContent();
+console.log('botón de voz tras el clic:', etiqueta.trim());
 await pagMovil.screenshot({ path: join(DIR, '02-confirmacion.png'), fullPage: true });
 console.log('captura 02-confirmacion.png');
 await movil.close();

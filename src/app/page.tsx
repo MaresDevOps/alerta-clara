@@ -4,16 +4,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Mic, Square, Trash2, RotateCcw, Camera, ImagePlus, MapPin, RefreshCw,
-  Send, CheckCircle2, AlertTriangle, Loader2, LayoutDashboard, X,
+  Send, CheckCircle2, AlertTriangle, Loader2, LayoutDashboard, X, Volume2,
 } from 'lucide-react';
+import { textoParaVoz } from '@/lib/ia/voz';
 
 type EstadoUbicacion = 'buscando' | 'detectada' | 'no-disponible';
 
 interface Confirmacion {
+  id: string;
   folio: string;
   instrucciones: string[];
   requiereRevisionHumana: boolean;
 }
+
+type EstadoVoz = 'inactiva' | 'cargando' | 'sonando';
 
 const MIMES_AUDIO = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
@@ -56,6 +60,9 @@ export default function Ciudadano() {
   const [enviando, setEnviando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null);
+  const [estadoVoz, setEstadoVoz] = useState<EstadoVoz>('inactiva');
+  const vozUrlRef = useRef<string | null>(null);
+  const vozAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -179,6 +186,7 @@ export default function Ciudadano() {
         return;
       }
       setConfirmacion({
+        id: datos.id,
         folio: datos.folio,
         instrucciones: datos.instrucciones ?? [],
         requiereRevisionHumana: Boolean(datos.requiereRevisionHumana),
@@ -190,7 +198,86 @@ export default function Ciudadano() {
     }
   };
 
+  const detenerVoz = useCallback(() => {
+    vozAudioRef.current?.pause();
+    vozAudioRef.current = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setEstadoVoz('inactiva');
+  }, []);
+
+  const liberarVoz = useCallback(() => {
+    detenerVoz();
+    if (vozUrlRef.current) {
+      URL.revokeObjectURL(vozUrlRef.current);
+      vozUrlRef.current = null;
+    }
+  }, [detenerVoz]);
+
+  const escuchar = useCallback(async () => {
+    if (!confirmacion) return;
+    if (estadoVoz === 'sonando') {
+      detenerVoz();
+      return;
+    }
+    if (estadoVoz === 'cargando') return;
+
+    const reproducir = (url: string) => {
+      const el = new Audio(url);
+      vozAudioRef.current = el;
+      el.onended = () => { vozAudioRef.current = null; setEstadoVoz('inactiva'); };
+      el.onerror = () => { vozAudioRef.current = null; setEstadoVoz('inactiva'); };
+      setEstadoVoz('sonando');
+      void el.play().catch(() => setEstadoVoz('inactiva'));
+    };
+
+    const hablarLocal = () => {
+      if (!('speechSynthesis' in window)) { setEstadoVoz('inactiva'); return; }
+      const u = new SpeechSynthesisUtterance(textoParaVoz(confirmacion.instrucciones));
+      u.lang = 'es-MX';
+      u.rate = 0.95;
+      u.onend = () => setEstadoVoz('inactiva');
+      u.onerror = () => setEstadoVoz('inactiva');
+      setEstadoVoz('sonando');
+      window.speechSynthesis.speak(u);
+    };
+
+    if (vozUrlRef.current) {
+      reproducir(vozUrlRef.current);
+      return;
+    }
+    setEstadoVoz('cargando');
+    try {
+      const res = await fetch('/api/voz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: confirmacion.id }),
+      });
+      if (!res.ok) {
+        hablarLocal();
+        return;
+      }
+      const blob = await res.blob();
+      vozUrlRef.current = URL.createObjectURL(blob);
+      reproducir(vozUrlRef.current);
+    } catch {
+      hablarLocal();
+    }
+  }, [confirmacion, estadoVoz, detenerVoz]);
+
+  useEffect(() => {
+    return () => {
+      vozAudioRef.current?.pause();
+      if (vozUrlRef.current) URL.revokeObjectURL(vozUrlRef.current);
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
   const reiniciar = () => {
+    liberarVoz();
     eliminarAudio();
     quitarFoto();
     setTexto('');
@@ -226,6 +313,21 @@ export default function Ciudadano() {
             Un operador revisará tu reporte de inmediato.
           </p>
         )}
+        <button
+          onClick={escuchar}
+          disabled={estadoVoz === 'cargando'}
+          className="w-full min-h-14 rounded-xl border-2 border-red-700 text-red-700 text-lg font-bold flex items-center justify-center gap-2 hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-300 disabled:opacity-60"
+        >
+          {estadoVoz === 'cargando' ? (
+            <Loader2 className="w-6 h-6 animate-spin" aria-hidden />
+          ) : estadoVoz === 'sonando' ? (
+            <Square className="w-6 h-6" aria-hidden />
+          ) : (
+            <Volume2 className="w-6 h-6" aria-hidden />
+          )}
+          {estadoVoz === 'cargando' ? 'Preparando audio…' : estadoVoz === 'sonando' ? 'Detener' : 'Escuchar instrucciones'}
+        </button>
+        <p className="mt-1 mb-4 text-xs text-zinc-500">Solo suena si lo pides.</p>
         <button
           onClick={reiniciar}
           className="mt-2 w-full min-h-14 rounded-xl bg-red-700 text-white text-lg font-bold hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-red-300"
