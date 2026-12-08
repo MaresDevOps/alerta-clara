@@ -10,6 +10,6 @@
 
 **Tecnologías.** Next.js 16, TypeScript, Tailwind CSS, Gemini, Leaflet + OpenStreetMap, Neon Postgres y Vercel.
 
-**Enlaces.** Demo: DEMO_URL · Código: https://github.com/MaresDevOps/alerta-clara
+**Enlaces.** Demo: https://alerta-clara.vercel.app · Código: https://github.com/MaresDevOps/alerta-clara
 
 *Todos los datos son ficticios. Es una demo para el DevFest CDMX 2026 y no sustituye al 911.*

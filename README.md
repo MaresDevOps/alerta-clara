@@ -2,6 +2,8 @@
 
 **Demo · DevFest CDMX 2026 · Datos ficticios. No es un servicio real de emergencias: en una emergencia real llama al 911.**
 
+**Demo en vivo:** [App ciudadana](https://alerta-clara.vercel.app) · [Panel del operador](https://alerta-clara.vercel.app/operador)
+
 ## El problema
 
 Cuando una persona reporta una emergencia al 911 está nerviosa: habla rápido, se le olvidan datos, a veces solo puede mandar una foto o un audio confuso. El operador tiene que reconstruir qué pasa, dónde y qué tan grave es en segundos, mientras atiende otros reportes.
@@ -77,7 +79,11 @@ Otros comandos: `npm run build` y `npm start` (producción), `npm run lint`, `np
 
 ## Despliegue
 
-Pensada para **Vercel**: basta con definir `GEMINI_API_KEY` en las variables de entorno del proyecto. Para persistencia real se usa **Neon Postgres**: define `DATABASE_URL` con la cadena de conexión; la tabla `reportes` se crea automáticamente. Sin `DATABASE_URL` todo vive en memoria (solo recomendado para desarrollo local o demos cortas).
+Desplegada en **Vercel**: https://alerta-clara.vercel.app. Cada push a `main` en GitHub genera un despliegue de producción automático.
+
+- **IA:** define `GEMINI_API_KEY` (y opcionalmente `GEMINI_MODEL`) en las variables de entorno del proyecto de Vercel.
+- **Base de datos:** Neon Postgres (plan gratuito) conectado desde el Marketplace de Vercel, que inyecta `DATABASE_URL`; la tabla `reportes` se crea sola. En Vercel no se puede usar memoria, porque cada función serverless tiene su propia memoria y los reportes se perderían entre peticiones.
+- Sin `DATABASE_URL`, todo vive en memoria (solo para desarrollo local).
 
 ## Capturas
 
