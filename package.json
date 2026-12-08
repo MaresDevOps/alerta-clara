@@ -1,0 +1,39 @@
+{
+  "name": "alerta-clara",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "capturas": "node scripts/capturas.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "3.6.1",
+    "@neondatabase/serverless": "1.2.2",
+    "leaflet": "1.9.4",
+    "lucide-react": "1.84.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-leaflet": "5.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "1.9.23",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "playwright-core": "1.65.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "3.2.7"
+  },
+  "optionalDependencies": {
+    "@rolldown/binding-win32-x64-msvc": "1.4.0"
+  }
+}
