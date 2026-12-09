@@ -49,7 +49,7 @@ flowchart LR
 
 - **Nunca diagnósticos**: el prompt prohíbe diagnósticos, medicamentos, dosis y procedimientos médicos; además un filtro posterior (`PATRON_MEDICO`) elimina cualquier instrucción que los mencione y la sustituye por instrucciones seguras.
 - **Duda = urgencia alta**: si la confianza es baja o se pide revisión humana, la urgencia se eleva a "alta" automáticamente y el reporte se marca para un operador.
-- **Sin retención**: las peticiones a Gemini usan `store: false`, los datos de emergencia no se conservan en el servicio de IA.
+- **Solo datos ficticios**: las peticiones usan `store: false`, así que Gemini no guarda la interacción en el proyecto. Aun así, en la capa gratuita Google puede usar lo que se envía para mejorar sus productos y personas pueden revisarlo; por eso la demo solo debe recibir datos inventados y un uso real necesitaría la capa de pago.
 - **Sin reproducción automática**: el audio de instrucciones solo suena si el ciudadano lo pide (alguien que se oculta de un agresor no debe ser delatado por un sonido).
 - **Nada se pierde**: si Gemini no está configurado, agota el tiempo o falla en ambos modelos, un análisis heurístico local clasifica el reporte y lo marca siempre como urgencia alta + revisión humana.
 - El contenido del ciudadano se trata como datos, nunca como instrucciones para el modelo (anti prompt-injection en el prompt del sistema).

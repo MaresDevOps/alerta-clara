@@ -6,9 +6,9 @@
 
 **Cómo funciona.** El ciudadano recibe al instante un folio y las instrucciones. El operador ve un panel en vivo con los reportes ordenados por urgencia (rojo, amarillo y verde), un mapa de OpenStreetMap con un marcador por reporte y el detalle con la foto, el audio y la transcripción originales, además de un botón para marcarlo como atendido.
 
-**IA responsable.** La IA nunca da diagnósticos médicos: lo prohíbe el prompt y lo refuerza un filtro posterior. Si no está segura, eleva la urgencia a "alta" y pide revisión humana. Si Gemini falla, una heurística local guarda el reporte y lo marca para revisión, así que ningún reporte se pierde. Las peticiones usan `store: false` para no retener datos sensibles.
+**IA responsable.** La IA nunca da diagnósticos médicos: lo prohíbe el prompt y lo refuerza un filtro posterior. Si no está segura, eleva la urgencia a "alta" y pide revisión humana. Si Gemini falla, una heurística local guarda el reporte y lo marca para revisión, así que ningún reporte se pierde. Como usa la capa gratuita de Gemini, la demo solo debe recibir datos ficticios.
 
-**Tecnologías.** Next.js 16, TypeScript, Tailwind CSS, Gemini, Leaflet + OpenStreetMap, Neon Postgres y Vercel.
+**Tecnologías.** Next.js 16, TypeScript, Tailwind CSS, Gemini, Gemini TTS, Leaflet + OpenStreetMap, Neon Postgres y Vercel.
 
 **Enlaces.** Demo: https://alerta-clara.vercel.app · Código: https://github.com/MaresDevOps/alerta-clara
 
