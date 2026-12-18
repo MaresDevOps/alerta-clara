@@ -12,4 +12,4 @@
 
 **Enlaces.** Demo: https://alerta-clara.vercel.app · Código: https://github.com/MaresDevOps/alerta-clara
 
-*Todos los datos son ficticios. Es una demo para el DevFest CDMX 2026 y no sustituye al 911.*
+*Todos los datos son ficticios. Es una demo y no sustituye al 911.*

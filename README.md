@@ -1,6 +1,6 @@
 # Alerta Clara
 
-**Demo · DevFest CDMX 2026 · Datos ficticios. No es un servicio real de emergencias: en una emergencia real llama al 911.**
+**Demo · Datos ficticios. No es un servicio real de emergencias: en una emergencia real llama al 911.**
 
 **Demo en vivo:** [App ciudadana](https://alerta-clara.vercel.app) · [Panel del operador](https://alerta-clara.vercel.app/operador)
 

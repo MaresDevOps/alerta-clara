@@ -1,4 +1,4 @@
-const UA = { 'User-Agent': 'AlertaClara-Demo/1.0 (hackathon DevFest CDMX)', 'Accept-Language': 'es' };
+const UA = { 'User-Agent': 'AlertaClara-Demo/1.0 (+https://github.com/MaresDevOps/alerta-clara)', 'Accept-Language': 'es' };
 
 export async function geocodificarDireccion(direccion: string): Promise<{ lat: number; lng: number } | null> {
   try {
